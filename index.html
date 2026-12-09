@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogos Educativos</title>
+  <style>
+    :root {
+      --cor-fundo: #f4f7fb;
+      --cor-cartao: #ffffff;
+      --cor-primaria: #2563eb;
+      --cor-primaria-hover: #1d4ed8;
+      --cor-texto: #1e293b;
+      --cor-subtexto: #475569;
+      --raio: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--cor-fundo);
+      color: var(--cor-texto);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      max-width: 960px;
+      margin: 0 auto 2.5rem auto;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: var(--cor-primaria);
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--cor-subtexto);
+      font-size: 1.1rem;
+    }
+
+    /* Grelha responsiva de cartões */
+    .grelha-jogos {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .cartao {
+      background-color: var(--cor-cartao);
+      border-radius: var(--raio);
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cartao:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+
+
+    .icone {
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 0.75rem auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icone img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+    .cartao h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .cartao p {
+      color: var(--cor-subtexto);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .botao {
+      display: inline-block;
+      text-align: center;
+      background-color: var(--cor-primaria);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      transition: background-color 0.2s ease;
+    }
+
+    .botao:hover {
+      background-color: var(--cor-primaria-hover);
+    }
+
+    footer {
+      max-width: 960px;
+      margin: 3rem auto 0 auto;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--cor-subtexto);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Os Meus Jogos Educativos</h1>
+    <p>Escolhe uma atividade abaixo para começar a jogar e aprender.</p>
+  </header>
+
+  <main class="grelha-jogos">
+
+    <!-- Cartão 1 -->
+    <article class="cartao">
+      <div>
+        <div class="icone">
+          <img src="icones/familia.png" alt="Ícone de identificação">
+        </div>
+        <h2>1 - Identificação</h2>
+        <p>Identifica cada um dos membros da família.</p>
+      </div>
+      <a href="https://learningapps.org/view57434771" class="botao" target="_blank">Jogar</a>
+    </article>
+
+    <!-- Cartão 2 -->
+    <article class="cartao">
+      <div>
+        <div class="icone">
+            <img src="icones/escrita1.png" alt="Ícone de escrita1">
+        </div>
+        <h2>2 - Ordenação</h2>
+        <p>Ordena as letras para formares a palavra.</p>
+      </div>
+      <a href="https://wordwall.net/play/125373/683/671?wwmethod=link" class="botao" target="_blank">Jogar</a>
+    </article>
+
+    <!-- Cartão 3 -->
+    <article class="cartao">
+      <div>
+        <div class="icone">
+            <img src="icones/escrita2.png" alt="Ícone de escrita1">
+        </div>
+        <h2>3 - Escrita</h2>
+        <p>Escreve os nomes dos teus familiares.</p>
+      </div>
+      <a href="https://learningapps.org/watch?v=p7kcqqg1t26" class="botao" target="_blank">Jogar</a>
+    </article>
+
+  </main>
+
+  <footer>
+    <p>Atividades interativas criadas com Lumi / H5P.</p>
+  </footer>
+
+</body>
+</html>
