@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Jogos Educativos</title>
   <style>
+
+    .imagem-topo {
+        display: block;
+        max-width: 100%;
+        width: auto;
+        max-height: 240px;
+        height: auto;
+        margin: 0 auto 1.25rem auto;
+        border-radius: var(--raio);
+        object-fit: cover;
+    }
+
     :root {
       --cor-fundo: #f4f7fb;
       --cor-cartao: #ffffff;
@@ -12,6 +24,7 @@
       --cor-primaria-hover: #1d4ed8;
       --cor-texto: #1e293b;
       --cor-subtexto: #475569;
+      --cor-borda: #cbd5e1;
       --raio: 14px;
     }
 
@@ -46,10 +59,26 @@
       font-size: 1.1rem;
     }
 
-    /* Grelha responsiva de cartões */
-    .grelha-jogos {
+    main {
       max-width: 960px;
       margin: 0 auto;
+    }
+
+    /* Cada categoria / secção */
+    .seccao {
+      margin-bottom: 3rem;
+    }
+
+    .titulo-seccao {
+      font-size: 1.4rem;
+      color: var(--cor-texto);
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--cor-borda);
+    }
+
+    /* Grelha responsiva de cartões */
+    .grelha-jogos {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 1.5rem;
@@ -59,6 +88,7 @@
       background-color: var(--cor-cartao);
       border-radius: var(--raio);
       padding: 1.5rem;
+      text-align: center;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
       display: flex;
       flex-direction: column;
@@ -71,27 +101,25 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
     }
 
-
-
     .icone {
-  width: 200px;
-  height: 200px;
-  margin: 0 auto 0.75rem auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+      width: 200px;
+      height: 200px;
+      margin: 0 auto 0.75rem auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-.icone img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-}
+    .icone img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
 
-    .cartao h2 {
-      font-size: 1.25rem;
+    .cartao h3 {
+      font-size: 1.2rem;
       margin-bottom: 0.5rem;
     }
 
@@ -129,52 +157,99 @@
 <body>
 
   <header>
+    <img src="icones/site_capa.jpeg" alt="Ilustração de topo" class="imagem-topo">
     <h1>Os Meus Jogos Educativos</h1>
-    <p>Escolhe uma atividade abaixo para começar a jogar e aprender.</p>
+    <p>Escolhe uma categoria e uma atividade para começar a jogar.</p>
   </header>
 
-  <main class="grelha-jogos">
+  <main>
 
-    <!-- Cartão 1 -->
-    <article class="cartao">
-      <div>
-        <div class="icone">
-          <img src="icones/familia.png" alt="Ícone de identificação">
-        </div>
-        <h2>1 - Identificação</h2>
-        <p>Identifica cada um dos membros da família.</p>
-      </div>
-      <a href="https://learningapps.org/view57434771" class="botao" target="_blank">Jogar</a>
-    </article>
+    <!-- Categoria 1 -->
+    <section class="seccao">
+      <h2 class="titulo-seccao">Leitura e Escrita</h2>
 
-    <!-- Cartão 2 -->
-    <article class="cartao">
-      <div>
-        <div class="icone">
-            <img src="icones/escrita1.png" alt="Ícone de escrita1">
-        </div>
-        <h2>2 - Ordenação</h2>
-        <p>Ordena as letras para formares a palavra.</p>
-      </div>
-      <a href="https://wordwall.net/play/125373/683/671?wwmethod=link" class="botao" target="_blank">Jogar</a>
-    </article>
+      <div class="grelha-jogos">
+        <article class="cartao">
+          <div>
+            <div class="icone">
+              <img src="icones/familia.png" alt="Ícone de Identificação">
+            </div>
+            <h3>1 - Identificação</h3>
+            <p>Identifica cada um dos membros da família.</p>
+          </div>
+          <a href="https://learningapps.org/view57434771" class="botao" target="_blank">Jogar</a>
+        </article>
 
-    <!-- Cartão 3 -->
-    <article class="cartao">
-      <div>
-        <div class="icone">
-            <img src="icones/escrita2.png" alt="Ícone de escrita1">
-        </div>
-        <h2>3 - Escrita</h2>
-        <p>Escreve os nomes dos teus familiares.</p>
+        <article class="cartao">
+          <div>
+            <div class="icone">
+              <img src="icones/escrita1.png" alt="Ícone de Ordenação">
+            </div>
+            <h3>2 - Ordenação</h3>
+            <p>Ordena as letras para formares a palavra.</p>
+          </div>
+          <a href="https://wordwall.net/play/125373/683/671?wwmethod=link" class="botao" target="_blank">Jogar</a>
+        </article>
+
+        <article class="cartao">
+          <div>
+            <div class="icone">
+              <img src="icones/escrita2.png" alt="Ícone de Escrita">
+            </div>
+            <h3>3 - Escrita</h3>
+            <p>Escreve os nomes dos teus familiares.</p>
+          </div>
+          <a href="https://learningapps.org/watch?v=p7kcqqg1t26" class="botao" target="_blank">Jogar</a>
+        </article>
+
       </div>
-      <a href="https://learningapps.org/watch?v=p7kcqqg1t26" class="botao" target="_blank">Jogar</a>
-    </article>
+    </section>
+
+    <!-- Categoria 2 -->
+    <section class="seccao">
+      <h2 class="titulo-seccao">Matemática</h2>
+
+      <div class="grelha-jogos">
+        <article class="cartao">
+          <div>
+            <div class="icone">
+              <img src="icones/ordenacao1.png" alt="Ícone de Ordenação 1">
+            </div>
+            <h3>1 - Ordenação 1</h3>
+            <p>Ordena os números.</p>
+          </div>
+          <a href="https://learningapps.org/watch?v=pvu5h94ac26" class="botao" target="_blank">Jogar</a>
+        </article>
+
+      <article class="cartao">
+          <div>
+            <div class="icone">
+              <img src="icones/algarismos.png" alt="Ícone de Algarismos e nomes">
+            </div>
+            <h3>2 - Algarismos e nomes</h3>
+            <p>Associa o nome ao algarismo.</p>
+          </div>
+          <a href="https://learningapps.org/watch?v=pyxkxepx326" class="botao" target="_blank">Jogar</a>
+        </article>
+
+       <article class="cartao">
+          <div>
+            <div class="icone">
+              <img src="icones/somas1.png" alt="Ícone de Somas 1">
+            </div>
+            <h3>3 - Somas 1</h3>
+            <p>Efetua as operações.</p>
+          </div>
+          <a href="https://learningapps.org/watch?v=pkeb60ffj26" class="botao" target="_blank">Jogar</a>
+        </article> 
+
+      </div>
+    </section>
 
   </main>
 
   <footer>
-    <p>Atividades interativas criadas com Lumi / H5P.</p>
+    <p>Atividades interativas</p>
   </footer>
 
 </body>
