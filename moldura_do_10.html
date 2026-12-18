@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Atividade Interativa • Moldura do 10 (1.º Ano)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fontes escolares arredondadas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --petrol: #14636b;
+            --petrol-dark: #0d464c;
+            --orange-accent: #f47a20;
+            --gold-border: #f6c343;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100dvh;
+            width: 100vw;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Nunito', sans-serif;
+            color: #1e293b;
+            user-select: none;
+        }
+
+        /* Cenário ilustrado alegre: céu azul pastel e relvado suave na base */
+        body {
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, #dff3fe 0%, #f0f9ff 62%, #dcfce7 62.5%, #bbf7d0 100%);
+            position: relative;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Nuvens decorativas no fundo */
+        .bg-cloud {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: 0;
+            box-shadow: 0 4px 12px rgba(14, 116, 144, 0.06);
+        }
+        .bg-cloud::before, .bg-cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 9999px;
+        }
+
+        /* Contentor principal ajustado perfeitamente a 100dvh */
+        .app-shell {
+            position: relative;
+            z-index: 10;
+            height: 100dvh;
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(0.45rem, 1.4vh, 0.9rem) clamp(0.6rem, 2vw, 1.25rem);
+            gap: clamp(0.35rem, 1vh, 0.7rem);
+        }
+
+        /* Cartão principal branco com borda suave */
+        .main-board {
+            flex: 1;
+            min-height: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
+            border: 2px solid #bae6fd;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(14, 116, 144, 0.14);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: clamp(0.55rem, 1.6vh, 1.1rem) clamp(0.75rem, 2vw, 1.4rem);
+            overflow: hidden;
+        }
+
+        /* Caixas de resposta com contorno amarelo-dourado */
+        .answer-box {
+            width: clamp(2.4rem, 5.2vh, 3rem);
+            height: clamp(2.4rem, 5.2vh, 3rem);
+            border: 3px solid var(--gold-border);
+            border-radius: 0.75rem;
+            background-color: #fffdf5;
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(1.2rem, 2.8vh, 1.55rem);
+            font-weight: 700;
+            color: #0f172a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            position: relative;
+        }
+
+        .answer-box::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 55%;
+            height: 2.5px;
+            border-radius: 2px;
+            background-color: #7dd3fc;
+        }
+
+        .answer-box.selected-box {
+            border-color: var(--orange-accent);
+            background-color: #fff7ed;
+            box-shadow: 0 0 0 3px rgba(244, 122, 32, 0.28);
+            transform: scale(1.06);
+        }
+
+        .answer-box.box-correct {
+            border-color: #16a34a !important;
+            background-color: #dcfce7 !important;
+            color: #14532d !important;
+        }
+        .answer-box.box-correct::after {
+            background-color: #22c55e;
+        }
+
+        .answer-box.box-wrong {
+            border-color: #ef4444 !important;
+            background-color: #fee2e2 !important;
+            color: #991b1b !important;
+        }
+        .answer-box.box-wrong::after {
+            background-color: #f87171;
+        }
+
+        /* Moldura do 10 (2x5) */
+        .ten-frame-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            border: 2.5px solid #1e293b;
+            border-radius: 0.6rem;
+            overflow: hidden;
+            background-color: #ffffff;
+            width: 100%;
+            max-width: clamp(165px, 24vh, 225px);
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+
+        .tf-cell {
+            aspect-ratio: 1 / 1;
+            border-right: 2px solid #334155;
+            border-bottom: 2px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.12s ease;
+        }
+
+        .tf-cell:nth-child(5n) {
+            border-right: none;
+        }
+
+        .tf-cell:nth-child(n+6) {
+            border-bottom: none;
+        }
+
+        .tf-cell.interactive-cell:hover {
+            background-color: #fef9c3;
+        }
+
+        .tf-cell.locked-cell {
+            cursor: default;
+        }
+
+        /* Fichas da Moldura do 10 */
+        .chip-red {
+            width: 66%;
+            height: 66%;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 30%, #f87171, #dc2626 75%);
+            border: 1.5px solid #991b1b;
+            box-shadow: 0 2px 3px rgba(153, 27, 27, 0.28);
+        }
+
+        .chip-yellow {
+            width: 66%;
+            height: 66%;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 30%, #fef08a, #facc15 68%, #eab308 100%);
+            border: 1.5px solid #ca8a04;
+            box-shadow: 0 2px 4px rgba(202, 138, 4, 0.35);
+            animation: popIn 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.2); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Cartões dos exercícios */
+        .item-card {
+            border: 2.5px solid #e2e8f0;
+            border-radius: 1.25rem;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
+            transition: all 0.2s ease;
+            min-height: 0;
+        }
+
+        .item-card.card-ok {
+            border-color: #22c55e;
+            background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+        }
+
+        .item-card.card-err {
+            border-color: #f87171;
+            background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%);
+        }
+
+        /* SVG da joaninha responsivo à altura disponível */
+        .ladybug-svg {
+            height: clamp(92px, 21vh, 162px);
+            width: auto;
+            max-width: 100%;
+        }
+
+        /* Teclas do teclado numérico tátil */
+        .num-key {
+            min-width: clamp(2.25rem, 4.6vw, 2.9rem);
+            height: clamp(2.35rem, 4.8vh, 2.85rem);
+            border-radius: 0.75rem;
+            border: 2px solid #cbd5e1;
+            background-color: #ffffff;
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(1.1rem, 2.4vh, 1.35rem);
+            font-weight: 700;
+            color: #0f172a;
+            box-shadow: 0 2px 0 #cbd5e1;
+            transition: transform 0.08s ease, background-color 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .num-key:active {
+            transform: translateY(2px);
+            box-shadow: none;
+            background-color: #fef3c7;
+            border-color: var(--gold-border);
+        }
+
+        /* Canvas de confetes */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Nuvens decorativas suaves -->
+    <div class="bg-cloud w-28 h-9 top-4 left-8 opacity-75"></div>
+    <div class="bg-cloud w-36 h-11 top-10 right-12 opacity-65"></div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Contentor Único Ajustado ao Ecrã (100dvh) -->
+    <div class="app-shell">
+
+        <!-- Barra Superior Compacta (sem cabeçalho grande) -->
+        <header class="flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur-xs border border-sky-200 rounded-2xl px-3 py-1.5 shadow-xs shrink-0">
+            <!-- Navegação entre Exercícios -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="btn-prev" type="button" onclick="goToStep(1)"
+                    class="px-2.5 sm:px-3.5 py-1.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none font-extrabold text-xs sm:text-sm text-slate-700 flex items-center gap-1 transition">
+                    <span>◀</span>
+                    <span>Anterior</span>
+                </button>
+
+                <span id="step-indicator"
+                    class="px-3.5 py-1.5 rounded-full bg-[#14636b] text-white font-display font-bold text-xs sm:text-sm tracking-wide shadow-2xs">
+                    Exercício 1 de 2
+                </span>
+
+                <button id="btn-next" type="button" onclick="goToStep(2)"
+                    class="px-2.5 sm:px-3.5 py-1.5 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none font-extrabold text-xs sm:text-sm text-slate-700 flex items-center gap-1 transition">
+                    <span>Seguinte</span>
+                    <span>▶</span>
+                </button>
+            </div>
+
+            <!-- Ações Rápidas: Novos Números + Som -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" onclick="generateNewNumbers()"
+                    class="px-3 py-1.5 rounded-xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 font-extrabold text-xs sm:text-sm text-amber-900 flex items-center gap-1.5 transition"
+                    title="Gerar novos números">
+                    <span>🎲</span>
+                    <span>Novos números</span>
+                </button>
+
+                <button id="btn-sound" type="button" onclick="toggleSound()"
+                    class="w-9 h-9 rounded-xl border-2 border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-base transition"
+                    title="Ativar ou desativar som" aria-label="Som">
+                    <span id="sound-on-icon">🔊</span>
+                    <span id="sound-off-icon" class="hidden">🔇</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Área Principal do Exercício Atual -->
+        <main class="main-board">
+
+            <!-- Enunciado + Banner de Feedback lado a lado ou empilhados de forma compacta -->
+            <div class="shrink-0">
+                <!-- Enunciado Exercício 1 -->
+                <div id="prompt-1" class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-[#f47a20] text-white font-display font-bold text-lg flex items-center justify-center shrink-0 shadow-2xs">1</span>
+                    <p class="text-sm sm:text-base md:text-lg font-extrabold text-slate-800 leading-tight">
+                        Toca nas asas das joaninhas para desenhar as pintas em falta até <span class="text-[#f47a20]">10</span>. Completa as igualdades.
+                    </p>
+                </div>
+
+                <!-- Enunciado Exercício 2 -->
+                <div id="prompt-2" class="hidden flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-[#14636b] text-white font-display font-bold text-lg flex items-center justify-center shrink-0 shadow-2xs">2</span>
+                    <p class="text-sm sm:text-base md:text-lg font-extrabold text-slate-800 leading-tight">
+                        Completa as molduras do <span class="text-[#14636b]">10</span>, tocando para colocar as pintas amarelas em falta, e escreve os números.
+                    </p>
+                </div>
+
+                <!-- Banner de Feedback Imediato após Verificação -->
+                <div id="feedback-banner" class="hidden mt-2 rounded-xl border-2 px-3 py-1.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span id="feedback-icon" class="text-xl shrink-0"></span>
+                        <p id="feedback-text" class="text-xs sm:text-sm md:text-base font-extrabold leading-tight"></p>
+                    </div>
+                    <button id="btn-next-after-win" type="button" onclick="goToStep(2)"
+                        class="hidden shrink-0 px-3 py-1 rounded-lg bg-[#14636b] hover:bg-[#0d464c] text-white font-extrabold text-xs sm:text-sm shadow-2xs transition">
+                        Exercício 2 ▶
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grelha do Exercício 1 (3 Joaninhas) -->
+            <section id="step-1-grid" class="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 my-1.5 items-stretch">
+                <!-- Gerado via JS -->
+            </section>
+
+            <!-- Grelha do Exercício 2 (Exemplo + 3 Molduras do 10) -->
+            <section id="step-2-grid" class="hidden flex-1 min-h-0 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 my-1.5 items-stretch">
+                <!-- Gerado via JS -->
+            </section>
+
+        </main>
+
+        <!-- Barra Inferior: Teclado Numérico Tátil (0 a 10) + Limpar + Verificar -->
+        <footer class="bg-white/95 backdrop-blur-xs border-2 border-emerald-200 rounded-2xl px-3 py-2 shadow-sm shrink-0 flex flex-col md:flex-row items-center justify-between gap-2">
+            <!-- Teclado Tátil 0 a 10 -->
+            <div class="flex items-center justify-center gap-1 sm:gap-1.5 flex-wrap">
+                <div id="touch-keypad" class="flex items-center justify-center gap-1 sm:gap-1.5 flex-wrap">
+                    <!-- Teclas 0-10 + Apagar geradas via JS -->
+                </div>
+            </div>
+
+            <!-- Botões Limpar e Verificar -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="clearCurrentStep()"
+                    class="px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 font-extrabold text-xs sm:text-sm text-slate-700 transition">
+                    Limpar
+                </button>
+
+                <button type="button" onclick="verifyCurrentExercise()"
+                    class="px-5 py-2 rounded-xl bg-[#14636b] hover:bg-[#0d464c] active:translate-y-0.5 text-white font-display font-bold text-base sm:text-lg shadow-sm flex items-center gap-1.5 transition">
+                    <span>✓</span>
+                    <span>Verificar</span>
+                </button>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        /**
+         * ESTADO DA APLICAÇÃO
+         */
+        const state = {
+            currentStep: 1, // 1 = Joaninhas, 2 = Molduras do 10
+            soundEnabled: true,
+            selectedBoxId: null,
+            ladybugs: [],
+            frames: []
+        };
+
+        /**
+         * POSIÇÕES DAS PINTAS NAS ASAS DAS JOANINHAS (SVG viewBox="0 0 180 185")
+         * Pintas pequenas e bem espaçadas (raio 5.8px) para caberem confortavelmente em cada asa.
+         */
+        const WING_SLOTS = {
+            left: [
+                { cx: 71, cy: 84 },
+                { cx: 55, cy: 102 },
+                { cx: 73, cy: 112 },
+                { cx: 55, cy: 128 },
+                { cx: 73, cy: 142 },
+                { cx: 65, cy: 70 },
+                { cx: 47, cy: 115 },
+                { cx: 65, cy: 155 },
+                { cx: 77, cy: 98 },
+                { cx: 77, cy: 127 }
+            ],
+            right: [
+                { cx: 109, cy: 84 },
+                { cx: 125, cy: 102 },
+                { cx: 107, cy: 112 },
+                { cx: 125, cy: 128 },
+                { cx: 107, cy: 142 },
+                { cx: 115, cy: 70 },
+                { cx: 133, cy: 115 },
+                { cx: 115, cy: 155 },
+                { cx: 103, cy: 98 },
+                { cx: 103, cy: 127 }
+            ]
+        };
+
+        /**
+         * EFEITOS SONOROS SUAVES (Web Audio API)
+         */
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AC();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+
+                if (type === 'pop') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(750, now + 0.06);
+                    gain.gain.setValueAtTime(0.13, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'remove') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(430, now);
+                    osc.frequency.exponentialRampToValueAtTime(260, now + 0.06);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'success') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.075);
+                        gain.gain.setValueAtTime(0.15, now + i * 0.075);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.24);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.075);
+                        osc.stop(now + i * 0.075 + 0.25);
+                    });
+                } else if (type === 'gentle-error') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(295, now);
+                    osc.frequency.linearRampToValueAtTime(235, now + 0.18);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.21);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('sound-on-icon').classList.toggle('hidden', !state.soundEnabled);
+            document.getElementById('sound-off-icon').classList.toggle('hidden', state.soundEnabled);
+            if (state.soundEnabled) playSound('pop');
+        }
+
+        /**
+         * INICIALIZAÇÃO DOS DADOS DOS EXERCÍCIOS
+         */
+        function initExercisesData(randomize = false) {
+            let n1 = 3, n2 = 5, n3 = 4;
+            let exM = 6, m1 = 7, m2 = 2, m3 = 8;
+
+            if (randomize) {
+                const pool1 = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+                [n1, n2, n3] = pool1;
+
+                const pool2 = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+                [exM, m1, m2, m3] = pool2;
+            }
+
+            // Exercício 1: 3 Joaninhas
+            state.ladybugs = [
+                {
+                    id: 'lb-0',
+                    fixedSide: 'left',
+                    fixedCount: n1,
+                    leftUserSlots: [],
+                    rightUserSlots: [],
+                    pattern: 'fixed-plus-box', // ex: 3 + [ ] = 10
+                    box1: String(n1),
+                    box2: '',
+                    box1Editable: false,
+                    box2Editable: true,
+                    box1Status: null,
+                    box2Status: null,
+                    status: null,
+                    hint: ''
+                },
+                {
+                    id: 'lb-1',
+                    fixedSide: 'right',
+                    fixedCount: n2,
+                    leftUserSlots: [],
+                    rightUserSlots: [],
+                    pattern: 'box-plus-fixed', // ex: [ ] + 5 = 10
+                    box1: '',
+                    box2: String(n2),
+                    box1Editable: true,
+                    box2Editable: false,
+                    box1Status: null,
+                    box2Status: null,
+                    status: null,
+                    hint: ''
+                },
+                {
+                    id: 'lb-2',
+                    fixedSide: 'left',
+                    fixedCount: n3,
+                    leftUserSlots: [],
+                    rightUserSlots: [],
+                    pattern: 'box-plus-box', // ex: [ ] + [ ] = 10
+                    box1: '',
+                    box2: '',
+                    box1Editable: true,
+                    box2Editable: true,
+                    box1Status: null,
+                    box2Status: null,
+                    status: null,
+                    hint: ''
+                }
+            ];
+
+            // Exercício 2: Exemplo + 3 Molduras do 10
+            state.frames = [
+                {
+                    id: 'fr-0',
+                    isExample: true,
+                    redCount: exM,
+                    yellowCells: Array.from({ length: 10 - exM }, (_, i) => exM + i),
+                    box1: String(exM),
+                    box2: String(10 - exM),
+                    box1Editable: false,
+                    box2Editable: false,
+                    box1Status: null,
+                    box2Status: null,
+                    status: 'example',
+                    hint: ''
+                },
+                {
+                    id: 'fr-1',
+                    isExample: false,
+                    redCount: m1,
+                    yellowCells: [],
+                    box1: String(m1),
+                    box2: '',
+                    box1Editable: false,
+                    box2Editable: true,
+                    box1Status: null,
+                    box2Status: null,
+                    status: null,
+                    hint: ''
+                },
+                {
+                    id: 'fr-2',
+                    isExample: false,
+                    redCount: m2,
+                    yellowCells: [],
+                    box1: '',
+                    box2: String(10 - m2),
+                    box1Editable: true,
+                    box2Editable: false,
+                    box1Status: null,
+                    box2Status: null,
+                    status: null,
+                    hint: ''
+                },
+                {
+                    id: 'fr-3',
+                    isExample: false,
+                    redCount: m3,
+                    yellowCells: [],
+                    box1: '',
+                    box2: '',
+                    box1Editable: true,
+                    box2Editable: true,
+                    box1Status: null,
+                    box2Status: null,
+                    status: null,
+                    hint: ''
+                }
+            ];
+
+            hideFeedbackBanner();
+            selectFirstEditableBox();
+        }
+
+        /**
+         * NAVEGAÇÃO ENTRE OS DOIS EXERCÍCIOS (1 POR ECRÃ)
+         */
+        function goToStep(stepNumber) {
+            state.currentStep = stepNumber;
+            playSound('pop');
+
+            document.getElementById('prompt-1').classList.toggle('hidden', stepNumber !== 1);
+            document.getElementById('prompt-2').classList.toggle('hidden', stepNumber !== 2);
+
+            document.getElementById('step-1-grid').classList.toggle('hidden', stepNumber !== 1);
+            document.getElementById('step-2-grid').classList.toggle('hidden', stepNumber !== 2);
+
+            document.getElementById('step-indicator').textContent = `Exercício ${stepNumber} de 2`;
+            document.getElementById('btn-prev').disabled = (stepNumber === 1);
+            document.getElementById('btn-next').disabled = (stepNumber === 2);
+
+            hideFeedbackBanner();
+            renderCurrentStep();
+            selectFirstEditableBox();
+        }
+
+        function renderCurrentStep() {
+            if (state.currentStep === 1) {
+                renderLadybugs();
+            } else {
+                renderFrames();
+            }
+        }
+
+        function generateNewNumbers() {
+            playSound('pop');
+            initExercisesData(true);
+            renderCurrentStep();
+        }
+
+        function clearCurrentStep() {
+            playSound('remove');
+            hideFeedbackBanner();
+
+            if (state.currentStep === 1) {
+                state.ladybugs.forEach(lb => {
+                    lb.leftUserSlots = [];
+                    lb.rightUserSlots = [];
+                    if (lb.box1Editable) { lb.box1 = ''; lb.box1Status = null; }
+                    if (lb.box2Editable) { lb.box2 = ''; lb.box2Status = null; }
+                    lb.status = null;
+                    lb.hint = '';
+                });
+                renderLadybugs();
+            } else {
+                state.frames.forEach(fr => {
+                    if (!fr.isExample) {
+                        fr.yellowCells = [];
+                        if (fr.box1Editable) { fr.box1 = ''; fr.box1Status = null; }
+                        if (fr.box2Editable) { fr.box2 = ''; fr.box2Status = null; }
+                        fr.status = null;
+                        fr.hint = '';
+                    }
+                });
+                renderFrames();
+            }
+            selectFirstEditableBox();
+        }
+
+        /**
+         * RENDERIZAÇÃO DO EXERCÍCIO 1: JOANINHAS SIMPÁTICAS
+         */
+        function renderLadybugs() {
+            const grid = document.getElementById('step-1-grid');
+            grid.innerHTML = '';
+
+            state.ladybugs.forEach((lb, idx) => {
+                const card = document.createElement('div');
+                let statusClass = '';
+                if (lb.status === 'ok') statusClass = 'card-ok';
+                if (lb.status === 'err') statusClass = 'card-err';
+
+                card.className = `item-card ${statusClass} p-2.5 sm:p-3.5 flex flex-col items-center justify-between`;
+
+                const totalDots = lb.fixedCount + lb.leftUserSlots.length + lb.rightUserSlots.length;
+
+                // Pintas fixas pretas e pintas interativas amarelas (raio ~5.8px)
+                let dotsSVG = '';
+                const fixedSlots = WING_SLOTS[lb.fixedSide];
+                for (let i = 0; i < lb.fixedCount; i++) {
+                    const pos = fixedSlots[i];
+                    dotsSVG += `<circle cx="${pos.cx}" cy="${pos.cy}" r="5.8" fill="#1e293b" pointer-events="none" />`;
+                }
+
+                ['left', 'right'].forEach(side => {
+                    const userArr = side === 'left' ? lb.leftUserSlots : lb.rightUserSlots;
+                    const startIdx = (lb.fixedSide === side) ? lb.fixedCount : 0;
+                    const sideSlots = WING_SLOTS[side];
+
+                    for (let s = startIdx; s < sideSlots.length; s++) {
+                        const pos = sideSlots[s];
+                        const isFilled = userArr.includes(s);
+
+                        if (isFilled) {
+                            dotsSVG += `
+                                <circle cx="${pos.cx}" cy="${pos.cy}" r="6.1" fill="#facc15" stroke="#ca8a04" stroke-width="1.6"
+                                    class="cursor-pointer"
+                                    onclick="handleLadybugSlotToggle(event, ${idx}, '${side}', ${s})" />
+                            `;
+                        } else {
+                            dotsSVG += `
+                                <circle cx="${pos.cx}" cy="${pos.cy}" r="5.3" fill="transparent" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="2 2" opacity="0.65"
+                                    class="cursor-pointer"
+                                    onclick="handleLadybugSlotToggle(event, ${idx}, '${side}', ${s})" />
+                            `;
+                        }
+                    }
+                });
+
+                const svgMarkup = `
+                    <svg viewBox="0 0 180 185" class="ladybug-svg select-none">
+                        <!-- Antenas -->
+                        <path d="M 76 44 Q 65 27 56 23" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+                        <circle cx="54" cy="22" r="4.2" fill="#f47a20"/>
+                        <path d="M 104 44 Q 115 27 124 23" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+                        <circle cx="126" cy="22" r="4.2" fill="#f47a20"/>
+
+                        <!-- 6 Patinhas -->
+                        <line x1="44" y1="78" x2="31" y2="69" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="34" y1="112" x2="19" y2="112" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="44" y1="146" x2="31" y2="155" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+
+                        <line x1="136" y1="78" x2="149" y2="69" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="146" y1="112" x2="161" y2="112" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="136" y1="146" x2="149" y2="155" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+
+                        <!-- Cabeça sorridente com bochechas rosadas -->
+                        <path d="M 61 64 A 30 28 0 0 1 119 64 Z" fill="#1e293b"/>
+                        <!-- Olhinhos simpáticos -->
+                        <circle cx="79" cy="49" r="4.2" fill="#ffffff"/>
+                        <circle cx="80" cy="49" r="2" fill="#0f172a"/>
+                        <circle cx="101" cy="49" r="4.2" fill="#ffffff"/>
+                        <circle cx="100" cy="49" r="2" fill="#0f172a"/>
+                        <!-- Bochechas rosadas -->
+                        <ellipse cx="72" cy="55" rx="3.8" ry="2.2" fill="#fda4af" opacity="0.85"/>
+                        <ellipse cx="108" cy="55" rx="3.8" ry="2.2" fill="#fda4af" opacity="0.85"/>
+                        <!-- Sorriso -->
+                        <path d="M 85 55 Q 90 60 95 55" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+
+                        <!-- Asa Esquerda (toque direto para colocar/retirar pinta) -->
+                        <path d="M 90 56 A 56 56 0 0 0 90 168 Z" fill="#fff1f2" stroke="#1e293b" stroke-width="3.5"
+                            class="cursor-pointer hover:fill-amber-50 transition"
+                            onclick="handleLadybugWingTap(${idx}, 'left')" />
+
+                        <!-- Asa Direita (toque direto para colocar/retirar pinta) -->
+                        <path d="M 90 56 A 56 56 0 0 1 90 168 Z" fill="#fff1f2" stroke="#1e293b" stroke-width="3.5"
+                            class="cursor-pointer hover:fill-amber-50 transition"
+                            onclick="handleLadybugWingTap(${idx}, 'right')" />
+
+                        ${dotsSVG}
+                    </svg>
+                `;
+
+                const box1Id = `${lb.id}-b1`;
+                const box2Id = `${lb.id}-b2`;
+
+                const slot1HTML = lb.box1Editable
+                    ? renderInteractiveBox(box1Id, lb.box1, lb.box1Status)
+                    : `<span class="w-7 text-center font-display text-xl sm:text-2xl md:text-3xl font-bold text-slate-800">${lb.box1}</span>`;
+
+                const slot2HTML = lb.box2Editable
+                    ? renderInteractiveBox(box2Id, lb.box2, lb.box2Status)
+                    : `<span class="w-7 text-center font-display text-xl sm:text-2xl md:text-3xl font-bold text-slate-800">${lb.box2}</span>`;
+
+                let footerBadge = '';
+                if (lb.status === 'ok') {
+                    footerBadge = `<div class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">✓ Certo! (10 pintas)</div>`;
+                } else if (lb.status === 'err' && lb.hint) {
+                    footerBadge = `<div class="text-[11px] sm:text-xs font-extrabold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-lg text-center leading-tight">${lb.hint}</div>`;
+                } else {
+                    footerBadge = `<div class="text-xs font-bold text-slate-400">Pintas: ${totalDots} / 10</div>`;
+                }
+
+                card.innerHTML = `
+                    <div class="flex-1 min-h-0 flex items-center justify-center w-full">
+                        ${svgMarkup}
+                    </div>
+                    <div class="flex items-center justify-center gap-1.5 sm:gap-2 my-1 font-display text-xl sm:text-2xl md:text-3xl font-bold text-slate-800 shrink-0">
+                        ${slot1HTML}
+                        <span>+</span>
+                        ${slot2HTML}
+                        <span>=</span>
+                        <span>10</span>
+                    </div>
+                    <div class="shrink-0">${footerBadge}</div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        /* Tocar numa asa da joaninha adiciona pinta; se a asa já estiver cheia, retira a última */
+        function handleLadybugWingTap(lbIdx, side) {
+            const lb = state.ladybugs[lbIdx];
+            lb.status = null;
+            lb.hint = '';
+            hideFeedbackBanner();
+
+            const totalDots = lb.fixedCount + lb.leftUserSlots.length + lb.rightUserSlots.length;
+            const userArr = side === 'left' ? lb.leftUserSlots : lb.rightUserSlots;
+            const startIdx = (lb.fixedSide === side) ? lb.fixedCount : 0;
+            const maxSlots = WING_SLOTS[side].length;
+
+            if (totalDots < 10) {
+                for (let s = startIdx; s < maxSlots; s++) {
+                    if (!userArr.includes(s)) {
+                        userArr.push(s);
+                        playSound('pop');
+                        renderLadybugs();
+                        return;
+                    }
+                }
+            }
+
+            // Se já tem 10 pintas no total e a criança toca na asa, retira a última pinta dessa asa
+            if (userArr.length > 0) {
+                userArr.pop();
+                playSound('remove');
+                renderLadybugs();
+            } else {
+                playSound('gentle-error');
+            }
+        }
+
+        /* Tocar diretamente num círculo ou guia coloca ou retira essa pinta */
+        function handleLadybugSlotToggle(event, lbIdx, side, slotIdx) {
+            event.stopPropagation();
+            const lb = state.ladybugs[lbIdx];
+            lb.status = null;
+            lb.hint = '';
+            hideFeedbackBanner();
+
+            const userArr = side === 'left' ? lb.leftUserSlots : lb.rightUserSlots;
+            const existingPos = userArr.indexOf(slotIdx);
+
+            if (existingPos !== -1) {
+                userArr.splice(existingPos, 1);
+                playSound('remove');
+                renderLadybugs();
+            } else {
+                const totalDots = lb.fixedCount + lb.leftUserSlots.length + lb.rightUserSlots.length;
+                if (totalDots >= 10) {
+                    playSound('gentle-error');
+                    return;
+                }
+                userArr.push(slotIdx);
+                playSound('pop');
+                renderLadybugs();
+            }
+        }
+
+        /**
+         * RENDERIZAÇÃO DO EXERCÍCIO 2: MOLDURAS DO 10
+         */
+        function renderFrames() {
+            const grid = document.getElementById('step-2-grid');
+            grid.innerHTML = '';
+
+            state.frames.forEach((fr, idx) => {
+                const card = document.createElement('div');
+                let statusClass = '';
+                if (fr.isExample) statusClass = 'border-[#14636b]/40 bg-teal-50/50';
+                else if (fr.status === 'ok') statusClass = 'card-ok';
+                else if (fr.status === 'err') statusClass = 'card-err';
+
+                card.className = `item-card ${statusClass} p-2.5 sm:p-3.5 flex flex-col items-center justify-between`;
+
+                const topBadge = fr.isExample
+                    ? `<span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full bg-[#14636b] text-white shrink-0">Exemplo</span>`
+                    : `<span class="text-[11px] font-bold text-slate-400 shrink-0">Moldura ${idx}</span>`;
+
+                let cellsHTML = '';
+                for (let c = 0; c < 10; c++) {
+                    const isRed = c < fr.redCount;
+                    const isYellow = !isRed && fr.yellowCells.includes(c);
+                    const canClick = !fr.isExample && !isRed;
+
+                    let chipHTML = '';
+                    if (isRed) chipHTML = `<div class="chip-red"></div>`;
+                    else if (isYellow) chipHTML = `<div class="chip-yellow"></div>`;
+
+                    cellsHTML += `
+                        <div class="tf-cell ${canClick ? 'interactive-cell' : 'locked-cell'}"
+                            onclick="${canClick ? `handleFrameCellToggle(${idx}, ${c})` : ''}">
+                            ${chipHTML}
+                        </div>
+                    `;
+                }
+
+                let eqHTML = '';
+                if (fr.isExample) {
+                    eqHTML = `
+                        <div class="flex items-center justify-center gap-1.5 font-display text-xl sm:text-2xl font-bold text-slate-800 shrink-0">
+                            <span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700">${fr.box1}</span>
+                            <span>+</span>
+                            <span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800">${fr.box2}</span>
+                            <span>=</span>
+                            <span>10</span>
+                        </div>
+                    `;
+                } else {
+                    const box1Id = `${fr.id}-b1`;
+                    const box2Id = `${fr.id}-b2`;
+
+                    const slot1HTML = fr.box1Editable
+                        ? renderInteractiveBox(box1Id, fr.box1, fr.box1Status)
+                        : `<span class="w-7 text-center font-display text-xl sm:text-2xl font-bold text-slate-800">${fr.box1}</span>`;
+
+                    const slot2HTML = fr.box2Editable
+                        ? renderInteractiveBox(box2Id, fr.box2, fr.box2Status)
+                        : `<span class="w-7 text-center font-display text-xl sm:text-2xl font-bold text-slate-800">${fr.box2}</span>`;
+
+                    eqHTML = `
+                        <div class="flex items-center justify-center gap-1.5 font-display text-xl sm:text-2xl font-bold text-slate-800 shrink-0">
+                            ${slot1HTML}
+                            <span>+</span>
+                            ${slot2HTML}
+                            <span>=</span>
+                            <span>10</span>
+                        </div>
+                    `;
+                }
+
+                let footerBadge = '';
+                if (fr.isExample) {
+                    footerBadge = `<div class="text-xs font-bold text-[#14636b]">${fr.redCount} vermelhas + ${10 - fr.redCount} amarelas</div>`;
+                } else if (fr.status === 'ok') {
+                    footerBadge = `<div class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">✓ Excelente!</div>`;
+                } else if (fr.status === 'err' && fr.hint) {
+                    footerBadge = `<div class="text-[11px] sm:text-xs font-extrabold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-lg text-center leading-tight">${fr.hint}</div>`;
+                } else {
+                    const totalChips = fr.redCount + fr.yellowCells.length;
+                    footerBadge = `<div class="text-xs font-bold text-slate-400">Pintas: ${totalChips} / 10</div>`;
+                }
+
+                card.innerHTML = `
+                    ${topBadge}
+                    <div class="flex-1 min-h-0 flex items-center justify-center w-full my-1">
+                        <div class="ten-frame-grid">
+                            ${cellsHTML}
+                        </div>
+                    </div>
+                    ${eqHTML}
+                    <div class="shrink-0 mt-0.5">${footerBadge}</div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        /* Tocar numa casa vazia da moldura coloca ou retira a ficha amarela */
+        function handleFrameCellToggle(frameIdx, cellIdx) {
+            const fr = state.frames[frameIdx];
+            if (fr.isExample || cellIdx < fr.redCount) return;
+
+            fr.status = null;
+            fr.hint = '';
+            hideFeedbackBanner();
+
+            const pos = fr.yellowCells.indexOf(cellIdx);
+            if (pos === -1) {
+                fr.yellowCells.push(cellIdx);
+                playSound('pop');
+            } else {
+                fr.yellowCells.splice(pos, 1);
+                playSound('remove');
+            }
+            renderFrames();
+        }
+
+        /**
+         * CAIXAS DE RESPOSTA E TECLADO NUMÉRICO TÁTIL (0 A 10)
+         */
+        function renderInteractiveBox(boxId, value, boxStatus) {
+            const isSelected = state.selectedBoxId === boxId;
+            let statusCls = '';
+            if (boxStatus === 'ok') statusCls = 'box-correct';
+            if (boxStatus === 'err') statusCls = 'box-wrong';
+
+            return `
+                <button type="button" id="${boxId}"
+                    onclick="selectBox('${boxId}')"
+                    class="answer-box ${isSelected ? 'selected-box' : ''} ${statusCls}"
+                    aria-label="Caixa de resposta">
+                    ${value !== '' ? value : ''}
+                </button>
+            `;
+        }
+
+        function selectBox(boxId) {
+            state.selectedBoxId = boxId;
+            playSound('pop');
+            renderCurrentStep();
+        }
+
+        function selectFirstEditableBox() {
+            if (state.currentStep === 1) {
+                for (const lb of state.ladybugs) {
+                    if (lb.box1Editable) { state.selectedBoxId = `${lb.id}-b1`; return; }
+                    if (lb.box2Editable) { state.selectedBoxId = `${lb.id}-b2`; return; }
+                }
+            } else {
+                for (const fr of state.frames) {
+                    if (fr.isExample) continue;
+                    if (fr.box1Editable) { state.selectedBoxId = `${fr.id}-b1`; return; }
+                    if (fr.box2Editable) { state.selectedBoxId = `${fr.id}-b2`; return; }
+                }
+            }
+        }
+
+        function buildTouchKeypad() {
+            const keypad = document.getElementById('touch-keypad');
+            keypad.innerHTML = '';
+
+            for (let n = 0; n <= 10; n++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'num-key';
+                btn.textContent = n;
+                btn.onclick = () => inputNumberToSelectedBox(String(n));
+                keypad.appendChild(btn);
+            }
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'num-key px-2.5 bg-rose-50 border-rose-200 text-rose-700';
+            delBtn.innerHTML = '⌫';
+            delBtn.title = 'Apagar número';
+            delBtn.onclick = () => inputNumberToSelectedBox('');
+            keypad.appendChild(delBtn);
+        }
+
+        function inputNumberToSelectedBox(valStr) {
+            if (!state.selectedBoxId) {
+                selectFirstEditableBox();
+            }
+            if (!state.selectedBoxId) return;
+
+            const [itemId, boxKey] = state.selectedBoxId.split('-b');
+            const isBox1 = (boxKey === '1');
+
+            if (state.currentStep === 1) {
+                const lb = state.ladybugs.find(item => item.id === itemId);
+                if (!lb) return;
+                if (isBox1 && lb.box1Editable) {
+                    lb.box1 = valStr;
+                    lb.box1Status = null;
+                } else if (!isBox1 && lb.box2Editable) {
+                    lb.box2 = valStr;
+                    lb.box2Status = null;
+                }
+                lb.status = null;
+                lb.hint = '';
+                playSound(valStr === '' ? 'remove' : 'pop');
+                hideFeedbackBanner();
+                renderLadybugs();
+            } else {
+                const fr = state.frames.find(item => item.id === itemId);
+                if (!fr || fr.isExample) return;
+                if (isBox1 && fr.box1Editable) {
+                    fr.box1 = valStr;
+                    fr.box1Status = null;
+                } else if (!isBox1 && fr.box2Editable) {
+                    fr.box2 = valStr;
+                    fr.box2Status = null;
+                }
+                fr.status = null;
+                fr.hint = '';
+                playSound(valStr === '' ? 'remove' : 'pop');
+                hideFeedbackBanner();
+                renderFrames();
+            }
+
+            if (valStr !== '') {
+                advanceToNextEmptyBox();
+            }
+        }
+
+        function advanceToNextEmptyBox() {
+            const editableBoxes = [];
+            if (state.currentStep === 1) {
+                state.ladybugs.forEach(lb => {
+                    if (lb.box1Editable) editableBoxes.push({ id: `${lb.id}-b1`, val: lb.box1 });
+                    if (lb.box2Editable) editableBoxes.push({ id: `${lb.id}-b2`, val: lb.box2 });
+                });
+            } else {
+                state.frames.forEach(fr => {
+                    if (fr.isExample) return;
+                    if (fr.box1Editable) editableBoxes.push({ id: `${fr.id}-b1`, val: fr.box1 });
+                    if (fr.box2Editable) editableBoxes.push({ id: `${fr.id}-b2`, val: fr.box2 });
+                });
+            }
+
+            const currentIdx = editableBoxes.findIndex(b => b.id === state.selectedBoxId);
+            for (let offset = 1; offset <= editableBoxes.length; offset++) {
+                const candidate = editableBoxes[(currentIdx + offset) % editableBoxes.length];
+                if (candidate && candidate.val === '') {
+                    state.selectedBoxId = candidate.id;
+                    renderCurrentStep();
+                    return;
+                }
+            }
+        }
+
+        // Suporte para teclado físico (0-9, Backspace, Delete)
+        document.addEventListener('keydown', (e) => {
+            if (!state.selectedBoxId) return;
+            if (e.key >= '0' && e.key <= '9') {
+                e.preventDefault();
+                const [itemId, boxKey] = state.selectedBoxId.split('-b');
+                const list = state.currentStep === 1 ? state.ladybugs : state.frames;
+                const obj = list.find(item => item.id === itemId);
+                const currentVal = obj ? (boxKey === '1' ? obj.box1 : obj.box2) : '';
+
+                if (currentVal === '1' && e.key === '0') {
+                    inputNumberToSelectedBox('10');
+                } else {
+                    inputNumberToSelectedBox(e.key);
+                }
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                e.preventDefault();
+                inputNumberToSelectedBox('');
+            }
+        });
+
+        /**
+         * VERIFICAÇÃO COMPLETA E FEEDBACK VISUAL E SONORO
+         */
+        function verifyCurrentExercise() {
+            if (state.currentStep === 1) {
+                verifyExercise1();
+            } else {
+                verifyExercise2();
+            }
+        }
+
+        function verifyExercise1() {
+            let allOk = true;
+            let anyMissingDots = false;
+            let anyWrongNumber = false;
+
+            state.ladybugs.forEach(lb => {
+                const leftTotal = (lb.fixedSide === 'left' ? lb.fixedCount : 0) + lb.leftUserSlots.length;
+                const rightTotal = (lb.fixedSide === 'right' ? lb.fixedCount : 0) + lb.rightUserSlots.length;
+                const totalDots = leftTotal + rightTotal;
+                const dotsOk = (totalDots === 10);
+
+                const v1 = lb.box1 === '' ? NaN : parseInt(lb.box1, 10);
+                const v2 = lb.box2 === '' ? NaN : parseInt(lb.box2, 10);
+
+                let box1Ok = true;
+                let box2Ok = true;
+
+                if (lb.pattern === 'fixed-plus-box') {
+                    box2Ok = (!isNaN(v2) && v2 === (10 - lb.fixedCount));
+                    lb.box2Status = box2Ok ? 'ok' : 'err';
+                } else if (lb.pattern === 'box-plus-fixed') {
+                    box1Ok = (!isNaN(v1) && v1 === (10 - lb.fixedCount));
+                    lb.box1Status = box1Ok ? 'ok' : 'err';
+                } else {
+                    const expectedLeft = dotsOk ? leftTotal : lb.fixedCount;
+                    const expectedRight = dotsOk ? rightTotal : (10 - lb.fixedCount);
+                    box1Ok = (!isNaN(v1) && v1 === expectedLeft);
+                    box2Ok = (!isNaN(v2) && v2 === expectedRight);
+                    lb.box1Status = box1Ok ? 'ok' : 'err';
+                    lb.box2Status = box2Ok ? 'ok' : 'err';
+                }
+
+                const numbersOk = box1Ok && box2Ok;
+
+                if (dotsOk && numbersOk) {
+                    lb.status = 'ok';
+                    lb.hint = '';
+                } else {
+                    lb.status = 'err';
+                    allOk = false;
+                    if (!dotsOk) anyMissingDots = true;
+                    if (!numbersOk) anyWrongNumber = true;
+
+                    if (!dotsOk && !numbersOk) {
+                        lb.hint = `Faltam ${10 - totalDots} pintas e revê os números.`;
+                    } else if (!dotsOk) {
+                        lb.hint = `Tens ${totalDots} pintas, faltam ${10 - totalDots}!`;
+                    } else {
+                        lb.hint = `As 10 pintas estão certas! Revê os números.`;
+                    }
+                }
+            });
+
+            renderLadybugs();
+
+            if (allOk) {
+                playSound('success');
+                showFeedbackBanner(
+                    true,
+                    'Parabéns! Acertaste tudo! Todas as joaninhas têm 10 pintas.',
+                    true
+                );
+                launchConfetti();
+            } else {
+                playSound('gentle-error');
+                let msg = 'Revê os cartões assinalados a vermelho!';
+                if (anyMissingDots && !anyWrongNumber) msg = 'Faltam pintas numa joaninha para chegar a 10!';
+                else if (!anyMissingDots && anyWrongNumber) msg = 'Revê os números nas caixas a vermelho!';
+                showFeedbackBanner(false, msg, false);
+            }
+        }
+
+        function verifyExercise2() {
+            let allOk = true;
+            let anyMissingChips = false;
+            let anyWrongNumber = false;
+
+            state.frames.forEach(fr => {
+                if (fr.isExample) return;
+
+                const expectedYellow = 10 - fr.redCount;
+                const drawnYellow = fr.yellowCells.length;
+                const totalChips = fr.redCount + drawnYellow;
+                const chipsOk = (drawnYellow === expectedYellow);
+
+                const v1 = fr.box1 === '' ? NaN : parseInt(fr.box1, 10);
+                const v2 = fr.box2 === '' ? NaN : parseInt(fr.box2, 10);
+
+                let box1Ok = true;
+                let box2Ok = true;
+
+                if (fr.box1Editable) {
+                    box1Ok = (!isNaN(v1) && v1 === fr.redCount);
+                    fr.box1Status = box1Ok ? 'ok' : 'err';
+                }
+                if (fr.box2Editable) {
+                    box2Ok = (!isNaN(v2) && v2 === expectedYellow);
+                    fr.box2Status = box2Ok ? 'ok' : 'err';
+                }
+
+                const numbersOk = box1Ok && box2Ok;
+
+                if (chipsOk && numbersOk) {
+                    fr.status = 'ok';
+                    fr.hint = '';
+                } else {
+                    fr.status = 'err';
+                    allOk = false;
+                    if (!chipsOk) anyMissingChips = true;
+                    if (!numbersOk) anyWrongNumber = true;
+
+                    if (!chipsOk && !numbersOk) {
+                        fr.hint = `Faltam ${10 - totalChips} pintas e revê os números.`;
+                    } else if (!chipsOk) {
+                        fr.hint = `Faltam ${10 - totalChips} pintas amarelas!`;
+                    } else {
+                        fr.hint = `Moldura completa! Revê os números.`;
+                    }
+                }
+            });
+
+            renderFrames();
+
+            if (allOk) {
+                playSound('success');
+                showFeedbackBanner(
+                    true,
+                    'Fantástico! Completaste todas as molduras do 10 e todas as igualdades!',
+                    false
+                );
+                launchConfetti();
+            } else {
+                playSound('gentle-error');
+                let msg = 'Revê as molduras assinaladas a vermelho!';
+                if (anyMissingChips && !anyWrongNumber) msg = 'Ainda faltam pintas amarelas para encher a moldura do 10!';
+                else if (!anyMissingChips && anyWrongNumber) msg = 'Revê os números nas caixas a vermelho!';
+                showFeedbackBanner(false, msg, false);
+            }
+        }
+
+        /**
+         * BANNER DE FEEDBACK E CONFETES
+         */
+        function showFeedbackBanner(isSuccess, message, showNextBtn) {
+            const banner = document.getElementById('feedback-banner');
+            const icon = document.getElementById('feedback-icon');
+            const text = document.getElementById('feedback-text');
+            const nextBtn = document.getElementById('btn-next-after-win');
+
+            banner.classList.remove(
+                'hidden',
+                'bg-emerald-50', 'border-emerald-300', 'text-emerald-900',
+                'bg-rose-50', 'border-rose-300', 'text-rose-900'
+            );
+
+            if (isSuccess) {
+                banner.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                icon.textContent = '🎉';
+            } else {
+                banner.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                icon.textContent = '💡';
+            }
+
+            text.textContent = message;
+            nextBtn.classList.toggle('hidden', !showNextBtn);
+        }
+
+        function hideFeedbackBanner() {
+            document.getElementById('feedback-banner').classList.add('hidden');
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#14636b', '#f47a20', '#facc15', '#22c55e', '#38bdf8'];
+            const particles = Array.from({ length: 75 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 140,
+                r: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 3.5,
+                vy: Math.random() * 3.5 + 2.5,
+                alpha: 1
+            }));
+
+            let frame = 0;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (frame > 75) p.alpha -= 0.02;
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                frame++;
+                if (frame < 130) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        /**
+         * INICIALIZAÇÃO
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            buildTouchKeypad();
+            initExercisesData(false);
+            goToStep(1);
+        });
+    </script>
+</body>
+</html>
